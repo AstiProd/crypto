@@ -432,7 +432,9 @@ def ecrire_3mf(path, objets, titre):
     files["3D/3dmodel.model"] = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         f'<model unit="millimeter" xml:lang="en-US" {_NS}>\n'
-        ' <metadata name="Application">BambuStudio-01.09.07.52</metadata>\n'
+        # Bambu Studio 2.x ne lit les couleurs/réglages que si la version majeure
+        # du fichier est la même que la sienne (sinon : « géométrie seulement »).
+        ' <metadata name="Application">BambuStudio-02.00.00.00</metadata>\n'
         ' <metadata name="BambuStudio:3mfVersion">1</metadata>\n'
         f' <metadata name="Title">{titre}</metadata>\n'
         ' <resources>\n' + "\n".join(res) + '\n </resources>\n'
