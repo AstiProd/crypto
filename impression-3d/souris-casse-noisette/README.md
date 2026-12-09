@@ -9,8 +9,9 @@ casse-noisette décoratif classique). Elle est optimisée pour la **Bambu Lab P2
 
 | Dossier / fichier | Contenu |
 |---|---|
-| `couleurs/souris_couleurs_1_corps.3mf` | **Corps en 4 couleurs**, réglages compris |
-| `couleurs/souris_couleurs_2_tete.3mf` | **Tête en 4 couleurs**, réglages compris |
+| `couleurs/souris_couleurs_2_pieces.3mf` | **Le projet à ouvrir** : corps sur le plateau 1, tête sur le plateau 2, réglages compris |
+| `couleurs/souris_couleurs_1_corps.3mf` | Corps seul en 4 couleurs |
+| `couleurs/souris_couleurs_2_tete.3mf` | Tête seule en 4 couleurs |
 | `couleurs/souris_couleurs_complete.3mf` | Figurine en une pièce (250 mm, demande plus de supports) |
 | `couleurs/stl_par_couleur/` | Secours : un STL par couleur |
 | `stl/` | Version unie (une seule couleur), complète ou en 2 pièces |
@@ -18,6 +19,25 @@ casse-noisette décoratif classique). Elle est optimisée pour la **Bambu Lab P2
 La **version en 2 pièces** donne le plus beau résultat : chaque pièce est orientée au
 mieux, et la tête a ses propres réglages fins. Le tenon en « D » ne rentre que
 dans le bon sens. Ajoute une goutte de colle cyanoacrylate.
+
+Dans `souris_couleurs_2_pieces.3mf`, imprime le plateau 1 (bouton « Imprimer la
+plaque »), puis le plateau 2. Chaque plateau a sa propre tour de purge, et elle
+reste basse.
+
+**Pourquoi pas les deux pièces côte à côte sur le même plateau ?** Elles y
+tiennent, mais ce n'est pas plus rapide. À chaque couche, la machine doit passer
+par toutes les couleurs des deux pièces réunies. Exemple : du noir sur le corps et
+du gris + rouge sur la tête font 2 changements, au lieu d'un seul si les pièces
+sont imprimées séparément.
+
+| En 0,16 mm | Changements de couleur |
+|---|---|
+| Corps puis tête, sur 2 plateaux | ≈ 960 |
+| Côte à côte, sur 1 plateau | ≈ 1 080 |
+
+En plus, sur un même plateau la tête doit passer en 0,16 mm (la tour de purge
+impose la même hauteur de couche à tous les objets). Et si la tête, haute et
+étroite, se décroche, elle gâche aussi le corps.
 
 ## Couleurs ↔ emplacements de l'AMS
 

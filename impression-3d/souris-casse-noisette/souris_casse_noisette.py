@@ -371,15 +371,31 @@ def _mesh_xml(tm):
     return f"<mesh><vertices>{v}</vertices><triangles>{t}</triangles></mesh>"
 
 
-def ecrire_3mf(path, objets, titre):
-    """objets : liste de (nom, [(nom_partie, couleur, trimesh)], (x, y), réglages).
+PLATEAU = 256.0   # plateau de la P2S : 256 × 256 mm
+
+
+def centre_plateau(i, n):
+    """Centre du plateau i (1, 2, …) dans la scène de Bambu Studio : les n
+    plateaux y sont rangés en grille, séparés d'1/5 de plateau."""
+    cols = int(np.ceil(np.sqrt(n) - 1e-9))
+    pas = PLATEAU * 1.2
+    return ((i - 1) % cols * pas + PLATEAU / 2,
+            -((i - 1) // cols) * pas + PLATEAU / 2)
+
+
+def ecrire_3mf(path, objets, titre, noms_plateaux=None):
+    """objets : liste de (nom, [(nom_partie, couleur, trimesh)], plateau, réglages).
+    plateau : numéro du plateau (1, 2, …) ; l'objet est centré dessus.
     réglages : options d'impression propres à l'objet (clés Bambu Studio)."""
     import zipfile
     from xml.sax.saxutils import quoteattr
 
-    files, rels, res, items, cfg_obj, plate, assemble = {}, [], [], [], [], [], []
+    n_plateaux = max(o[2] for o in objets)
+    files, rels, res, items, cfg_obj, assemble = {}, [], [], [], [], []
+    plates = {i: [] for i in range(1, n_plateaux + 1)}
     next_id = 1
-    for n, (nom, parties, (px, py), reglages) in enumerate(objets, start=1):
+    for n, (nom, parties, plateau, reglages) in enumerate(objets, start=1):
+        px, py = centre_plateau(plateau, n_plateaux)
         sub_path = f"/3D/Objects/object_{n}.model"
         sub_objs, comps, cfg_parts = [], [], []
         for pnom, couleur, tm in parties:
@@ -420,7 +436,7 @@ def ecrire_3mf(path, objets, titre):
             "".join(f'    <metadata key="{k_}" value="{v_}"/>\n'
                     for k_, v_ in reglages.items()) + "".join(cfg_parts) +
             '  </object>\n')
-        plate.append(
+        plates[plateau].append(
             '    <model_instance>\n'
             f'      <metadata key="object_id" value="{oid}"/>\n'
             '      <metadata key="instance_id" value="0"/>\n'
@@ -460,10 +476,13 @@ def ecrire_3mf(path, objets, titre):
         ' <Default Extension="png" ContentType="image/png"/>\n</Types>\n')
     files["Metadata/model_settings.config"] = (
         '<?xml version="1.0" encoding="UTF-8"?>\n<config>\n' + "".join(cfg_obj) +
-        '  <plate>\n    <metadata key="plater_id" value="1"/>\n'
-        '    <metadata key="plater_name" value=""/>\n'
-        '    <metadata key="locked" value="false"/>\n' + "".join(plate) +
-        '  </plate>\n  <assemble>\n' + "".join(assemble) + '  </assemble>\n</config>\n')
+        "".join('  <plate>\n'
+                f'    <metadata key="plater_id" value="{i}"/>\n'
+                f'    <metadata key="plater_name" '
+                f'value={quoteattr((noms_plateaux or {}).get(i, ""))}/>\n'
+                '    <metadata key="locked" value="false"/>\n' + "".join(inst) +
+                '  </plate>\n' for i, inst in plates.items()) +
+        '  <assemble>\n' + "".join(assemble) + '  </assemble>\n</config>\n')
 
     order = ["[Content_Types].xml", "_rels/.rels", "3D/3dmodel.model",
              "3D/_rels/3dmodel.model.rels"]
@@ -557,14 +576,19 @@ def main():
     p_complete = parties(complete, "complete")
     # une pièce par fichier : sur des plateaux séparés il y a ~100
     # changements de filament de moins que les deux pièces ensemble
-    ecrire_3mf(os.path.join(d_col, "souris_couleurs_1_corps.3mf"),
-               [("Souris - corps", p_corps, (128, 128), REGLAGES_CORPS)],
+    corps_obj = ("Souris - corps", p_corps, 1, REGLAGES_CORPS)
+    ecrire_3mf(os.path.join(d_col, "souris_couleurs_1_corps.3mf"), [corps_obj],
                "Souris casse-noisette - corps")
     ecrire_3mf(os.path.join(d_col, "souris_couleurs_2_tete.3mf"),
-               [("Souris - tete", p_tete, (128, 128), REGLAGES_TETE)],
+               [("Souris - tete", p_tete, 1, REGLAGES_TETE)],
                "Souris casse-noisette - tete")
+    # les deux pièces dans un seul projet, une par plateau
+    ecrire_3mf(os.path.join(d_col, "souris_couleurs_2_pieces.3mf"),
+               [corps_obj, ("Souris - tete", p_tete, 2, REGLAGES_TETE)],
+               "Souris casse-noisette - 2 pieces",
+               noms_plateaux={1: "1 - Corps", 2: "2 - Tête"})
     ecrire_3mf(os.path.join(d_col, "souris_couleurs_complete.3mf"),
-               [("Souris casse-noisette", p_complete, (128, 128), REGLAGES_COMPLETE)],
+               [("Souris casse-noisette", p_complete, 1, REGLAGES_COMPLETE)],
                "Souris casse-noisette")
 
     for nom, zs in (("corps", corps), ("tete", tete), ("complete", complete)):
