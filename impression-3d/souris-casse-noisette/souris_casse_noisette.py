@@ -291,7 +291,7 @@ PALETTE = {
     "epaulettes": "gris", "manchettes": "blanc", "mains": "blanc",
     # bas du corps (couleurs groupées pour limiter les changements de filament)
     "bassin": "noir", "jambes": "noir", "bandes": "noir",
-    "revers_bottes": "gris", "bottes": "noir", "queue": "noir",
+    "revers_bottes": "noir", "bottes": "noir", "queue": "noir",
     "socle": "noir",
 }
 

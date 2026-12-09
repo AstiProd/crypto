@@ -32,7 +32,7 @@ sont imprimées séparément.
 
 | En 0,16 mm | Changements de couleur |
 |---|---|
-| Corps puis tête, sur 2 plateaux | ≈ 960 |
+| Corps puis tête, sur 2 plateaux | ≈ 920 |
 | Côte à côte, sur 1 plateau | ≈ 1 080 |
 
 En plus, sur un même plateau la tête doit passer en 0,16 mm (la tour de purge
@@ -44,9 +44,9 @@ impose la même hauteur de couche à tous les objets). Et si la tête, haute et
 | AMS | Filament | Éléments |
 |---|---|---|
 | A1 | **Rouge** | veste, bras, bandeaux du shako, pompon |
-| A2 | **Gris** | tête, oreilles, épaulettes, revers des bottes |
+| A2 | **Gris** | tête, oreilles, épaulettes |
 | A3 | **Blanc** | intérieur des oreilles, incisives, étoile, brandebourgs, boucle, manchettes, gants |
-| A4 | **Noir** | socle, bottes, culotte, queue, ceinture, col, shako, visière, yeux, truffe |
+| A4 | **Noir** | socle, bottes et leurs revers, culotte, queue, ceinture, col, shako, visière, yeux, truffe |
 
 Dans Bambu Studio, clique sur **Synchroniser** (filaments de l'AMS) : les parties
 « Rouge, Gris, Blanc, Noir » sont déjà sur les filaments 1, 2, 3 et 4.
@@ -100,9 +100,9 @@ la P2S, plateau texturé PEI.
 
 ## À prévoir
 
-- Environ **175 g de filament** dans la figurine (noir ≈ 95 g, rouge ≈ 50 g,
-  gris ≈ 22 g, blanc ≈ 9 g), plus la purge.
-- Environ **1 130 changements de couleur** avec ces réglages (corps ≈ 440 en
+- Environ **175 g de filament** dans la figurine (noir ≈ 99 g, rouge ≈ 50 g,
+  gris ≈ 18 g, blanc ≈ 9 g), plus la purge.
+- Environ **1 100 changements de couleur** avec ces réglages (corps ≈ 400 en
   0,16 mm, tête ≈ 690 en 0,12 mm). Ça ajoute plusieurs heures d'impression et
   une quantité importante de purge : vérifie le résumé de Bambu Studio avant de
   lancer.
