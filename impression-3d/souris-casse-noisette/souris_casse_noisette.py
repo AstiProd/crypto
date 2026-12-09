@@ -207,7 +207,11 @@ def elements():
     for s in (-1, 1):
         sh, el, wr = (24.5 * s, 0, 133), (26.5 * s, -1, 112), (27.0 * s, -3, 98)
         bras += [sphere(sh, 8.3), capsule(sh, el, 7.6, 7.0),
-                 capsule(el, wr, 7.0, 6.6)]
+                 capsule(el, wr, 7.0, 6.6),
+                 # appui de la main contre la hanche : descend à 45° dans la
+                 # veste, sinon le bas du gant commence dans le vide
+                 hull(sphere((27.0 * s, -3.5, 85.0), 3.4),
+                      sphere((22.0 * s, -3.5, 80.0), 2.6))]
         manchettes.append(cyl(91.5, 93.5, 5.6, 7.6, c=(27.0 * s, -3)) +
                           cyl(93.5, 98.5, 7.6, c=(27.0 * s, -3)))
         # main en goutte : le dessous s'imprime sans support
