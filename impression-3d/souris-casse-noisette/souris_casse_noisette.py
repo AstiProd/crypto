@@ -28,36 +28,45 @@ import numpy as np
 import trimesh
 from manifold3d import CrossSection, Manifold, OpType
 
-Q = 96  # nombre de segments par cercle (lissage)
+# Résolution des courbes : 1 segment tous les ~0,45 mm, 2° maxi entre facettes
+# (assez fin pour que l'imprimante ne « voie » plus les facettes).
+EDGE, MAX_SEG, MIN_SEG = 0.45, 180, 32
 _ADD = OpType.Add
+
+
+def seg(r):
+    n = int(np.ceil(2 * np.pi * r / EDGE / 4.0)) * 4
+    return int(np.clip(n, MIN_SEG, MAX_SEG))
 
 # ---------------------------------------------------------------- primitives
 
 
-def sphere(c, r, q=Q):
-    return Manifold.sphere(r, q).translate(c)
+def sphere(c, r, q=None):
+    return Manifold.sphere(r, q or seg(r)).translate(c)
 
 
-def ellipsoid(c, rx, ry, rz, q=Q):
-    return Manifold.sphere(1.0, q).scale([rx, ry, rz]).translate(c)
+def ellipsoid(c, rx, ry, rz, q=None):
+    return Manifold.sphere(1.0, q or seg(max(rx, ry, rz))).scale([rx, ry, rz]).translate(c)
 
 
-def cyl(z0, z1, r0, r1=None, c=(0.0, 0.0), q=Q):
+def cyl(z0, z1, r0, r1=None, c=(0.0, 0.0), q=None):
     r1 = r0 if r1 is None else r1
-    return Manifold.cylinder(z1 - z0, r0, r1, q).translate([c[0], c[1], z0])
+    return Manifold.cylinder(z1 - z0, r0, r1, q or seg(max(r0, r1))).translate(
+        [c[0], c[1], z0])
 
 
 def hull(*parts):
     return Manifold.batch_hull(list(parts))
 
 
-def capsule(p0, p1, r0, r1=None, q=64):
+def capsule(p0, p1, r0, r1=None, q=None):
     r1 = r0 if r1 is None else r1
     return hull(sphere(p0, r0, q), sphere(p1, r1, q))
 
 
-def revolve(profile, q=Q):
+def revolve(profile, q=None):
     """profile : liste de (rayon, z) dans le sens trigonométrique."""
+    q = q or seg(max(r for r, _ in profile))
     return CrossSection(np.array(profile, dtype=float)).revolve(q)
 
 
@@ -76,7 +85,7 @@ def rounded_box(c, size, r=0.6):
     return hull(*pts)
 
 
-def tube(points, r0, r1, q=48):
+def tube(points, r0, r1, q=None):
     """Tube lisse le long d'une polyligne, rayon dégressif r0 -> r1."""
     pts = np.asarray(points, dtype=float)
     seg = np.linalg.norm(np.diff(pts, axis=0), axis=1)
@@ -107,8 +116,8 @@ _tz = np.array([p[1] for p in TORSO_PROFILE[1:-1]])
 _tr = np.array([p[0] for p in TORSO_PROFILE[1:-1]])
 
 HAT_PROFILE = [
-    (0, 177.5), (14.6, 177.5), (15.5, 178.3), (15.5, 183.8), (14.8, 184.6),
-    (15.9, 214.0), (17.0, 214.6), (17.2, 219.0), (16.5, 219.9),
+    (0, 177.5), (14.6, 177.5), (15.5, 178.5), (15.5, 183.8), (14.8, 184.6),
+    (15.9, 213.5), (17.0, 214.6), (17.2, 219.0), (16.5, 219.9),
     (12.5, 220.9), (0, 221.3),
 ]
 
@@ -136,71 +145,98 @@ def oreille(s, lining=False):
 
 
 def elements():
-    """Tous les éléments de la figurine : {nom: solide}."""
+    """Tous les éléments de la figurine : {nom: solide}.
+
+    Conçus pour l'impression debout : presque toutes les surfaces vers le bas
+    sont à 45° ou moins, pour éviter les supports (et leurs traces)."""
     e = {}
     e["socle"] = revolve([
-        (0, 0), (44, 0), (46, 1.5), (46.5, 4), (46.5, 9), (45, 11.5),
+        (0, 0), (44.5, 0), (46, 1.5), (46.5, 4), (46.5, 9), (45, 11.5),
         (42, 12.5), (40, 13), (39.5, 15.5), (38, 17.5), (36, 18), (0, 18),
     ])
 
     bottes, revers, jambes, bandes = [], [], [], []
     for s in (-1, 1):
         x = 10.5 * s
+        # pointe de botte assez enfoncée dans le socle : pas de surplomb
         bottes.append(hull(cyl(17.5, 31, 8.0, c=(x, 0.5)),
-                           ellipsoid((x, -7.5, 22.2), 6.8, 7.5, 4.6)))
-        revers.append(cyl(30.5, 35, 8.6, 9.2, c=(x, 0.3)))
+                           ellipsoid((x, -7.5, 21.0), 6.8, 7.5, 4.6)))
+        # revers avec chanfrein à 45° en dessous
+        revers.append(cyl(29.7, 30.5, 8.0, 8.6, c=(x, 0.3)) +
+                      cyl(30.5, 35, 8.6, 9.2, c=(x, 0.3)))
         jambes.append(cyl(33, 77, 7.3, 8.3, c=(x, 0)))
         side = box(x + 4, x + 11, -1.6, 1.6, 30, 80) if s > 0 else \
             box(x - 11, x - 4, -1.6, 1.6, 30, 80)
-        bandes.append(cyl(36, 72, 8.2, 9.2, c=(x, 0)) ^ side)
+        bandes.append((cyl(35.2, 36, 7.35, 8.2, c=(x, 0)) +
+                       cyl(36, 72, 8.2, 9.2, c=(x, 0))) ^ side)
     e["bottes"], e["revers_bottes"] = union(bottes), union(revers)
     e["jambes"], e["bandes"] = union(jambes), union(bandes)
-    e["bassin"] = ellipsoid((0, 0, 78), 20, 14, 9)
+    # culotte : relie les jambes au bas de la veste sans dessous à plat
+    e["bassin"] = hull(cyl(63, 64, 8.0, c=(-10.5, 0)), cyl(63, 64, 8.0, c=(10.5, 0)),
+                       cyl(74, 75.5, 20).scale([1, TORSO_Y, 1]))
 
     e["veste"] = revolve(TORSO_PROFILE).scale([1, TORSO_Y, 1])
-    e["ceinture"] = revolve([(0, 92), (22.8, 92), (23.2, 92.6), (23.2, 98.4),
+    # ceinture : chanfrein à 45° dessous
+    e["ceinture"] = revolve([(0, 91), (21.6, 91), (23.2, 92.6), (23.2, 98.4),
                              (22.8, 99), (0, 99)]).scale([1, TORSO_Y, 1])
     yb = -23.2 * TORSO_Y
-    e["boucle"] = rounded_box((0, yb - 0.6, 95.5), (11, 3, 8.5), 0.7) - \
-        box(-3, 3, yb - 3, yb - 1.0, 93.5, 97.5)
+    buckle = hull(rounded_box((0, yb - 0.6, 96.0), (11, 3, 7.9), 0.7),
+                  rounded_box((0, yb + 1.5, 89.4), (11, 1.0, 0.8), 0.3))
+    e["boucle"] = buckle - box(-3, 3, yb - 3, yb - 1.0, 94.0, 98.0)
     deco = []
     for z in (106, 114, 122, 130):
         cord = [(x, torso_front_y(x, z) + 0.3, z) for x in (-6, -3, 0, 3, 6)]
-        deco.append(tube(cord, 1.3, 1.3, 32))
+        deco.append(tube(cord, 1.3, 1.3))
         for x in (-6, 6):
-            deco.append(sphere((x, torso_front_y(x, z) + 0.7, z), 2.4, 48))
+            deco.append(sphere((x, torso_front_y(x, z) + 0.7, z), 2.4))
     e["brandebourgs"] = union(deco)
     e["col"] = cyl(140, Z_CUT, 12.5).scale([1, 0.85, 1])
-    e["cou"] = cyl(139, 161, 9.0)
-    e["epaulettes"] = union([ellipsoid((21.5 * s, 0, 139.5), 9.5, 8, 4.2)
-                             for s in (-1, 1)])
+    # cou : s'évase vers la tête (plus de « dessous de tête » en surplomb)
+    # et donne à la tête une base large et stable sur le plateau
+    e["cou"] = cyl(139, 161, 9.0) + hull(
+        cyl(Z_CUT, Z_CUT + 0.5, 1.0).scale([10.5, 9.6, 1]),
+        cyl(153.0, 153.5, 1.0).scale([13.2, 12.0, 1]))
+    epaulettes = []
+    for s in (-1, 1):
+        top = ellipsoid((21.5 * s, 0, 139.5), 9.5, 8, 4.2) ^ \
+            box(-40, 40, -20, 20, 139.5, 150)
+        epaulettes.append(hull(top, ellipsoid((21.5 * s, 0, 135.3), 5.5, 4.5, 0.5)))
+    e["epaulettes"] = union(epaulettes)
 
     bras, manchettes, mains = [], [], []
     for s in (-1, 1):
         sh, el, wr = (24.5 * s, 0, 133), (26.5 * s, -1, 112), (27.0 * s, -3, 98)
-        bras += [sphere(sh, 8.3, 64), capsule(sh, el, 7.6, 7.0),
+        bras += [sphere(sh, 8.3), capsule(sh, el, 7.6, 7.0),
                  capsule(el, wr, 7.0, 6.6)]
-        manchettes.append(cyl(93.5, 98.5, 7.6, c=(27.0 * s, -3)))
-        mains.append(ellipsoid((27.0 * s, -3.5, 89), 6.0, 6.6, 7.8))
+        manchettes.append(cyl(91.5, 93.5, 5.6, 7.6, c=(27.0 * s, -3)) +
+                          cyl(93.5, 98.5, 7.6, c=(27.0 * s, -3)))
+        # main en goutte : le dessous s'imprime sans support
+        mains.append(hull(ellipsoid((27.0 * s, -3.5, 89.5), 6.0, 6.6, 6.5),
+                          sphere((27.0 * s, -3.5, 85.0), 3.4)))
     e["bras"], e["manchettes"], e["mains"] = \
         union(bras), union(manchettes), union(mains)
 
+    # mâchoire de casse-noisette : bloc à fond plat, posé sur le plateau
+    machoire = hull(ellipsoid((0, -6, 153.5), 9, 9, 6),
+                    rounded_box((0, -21, 151.5), (12, 6, 10), 1.5),
+                    box(-6.5, 6.5, -22, -3, Z_CUT, Z_CUT + 1))
+    machoire = machoire ^ box(-30, 30, -40, 30, Z_CUT, 200)
     e["crane"] = union([
         ellipsoid((0, 0, 167), 19, 17.5, 19.5),
         hull(ellipsoid((0, -8, 162), 10.5, 10, 8.5), sphere((0, -26, 160), 5.0)),
-        hull(ellipsoid((0, -6, 153.5), 9, 9, 6), sphere((0, -22, 154.5), 3.6)),
+        machoire,
     ])
     e["truffe"] = sphere((0, -30, 161), 4.6)
-    e["incisives"] = union([rounded_box((1.7 * s, -25.8, 153.6), (3.1, 2.0, 4.4), 0.5)
+    e["incisives"] = union([rounded_box((1.7 * s, -24.9, 153.6), (3.1, 2.0, 4.4), 0.5)
                             for s in (-1, 1)])
-    e["yeux"] = union([sphere((7.5 * s, -14.9, 170.5), 3.0, 48) for s in (-1, 1)])
+    e["yeux"] = union([sphere((7.5 * s, -14.9, 170.5), 3.0) for s in (-1, 1)])
     e["oreilles"] = union([oreille(-1), oreille(1)])
     e["interieur_oreilles"] = union([oreille(-1, True), oreille(1, True)])
 
     hat = revolve(HAT_PROFILE)
     e["shako"] = hat
     e["bandeaux_shako"] = hat ^ (box(-30, 30, -30, 30, 170, 184.6) +
-                                 box(-30, 30, -30, 30, 214, 230))
+                                 box(-30, 30, -30, 30, 213.5, 230))
     visor = cyl(172.5, 177.5, 14, 19) + cyl(177.4, 179, 19)
     e["visiere"] = visor ^ cyl(170, 185, 14, c=(0, -8))
     ang = np.radians(90 + np.arange(10) * 36)
@@ -215,8 +251,9 @@ def elements():
     n = 14
     for t, R, rt in zip(np.radians(np.linspace(8, 185, n)),
                         np.linspace(32.5, 21, n), np.linspace(2.4, 1.6, n)):
-        pts.append((R * np.sin(t), R * np.cos(t), 18 + rt - 0.5))
-    e["queue"] = tube(pts, 3.0, 1.6, 40)
+        # queue à moitié enfoncée dans le socle : pas de surplomb dessous
+        pts.append((R * np.sin(t), R * np.cos(t), 18 + 0.45 * rt))
+    e["queue"] = tube(pts, 3.0, 1.6)
     return e
 
 
@@ -230,8 +267,9 @@ PRIORITE = [
     "bottes", "queue", "socle",
 ]
 
-# Couleurs disponibles dans l'AMS, numéro = filament dans Bambu Studio.
-FILAMENTS = {"gris": 1, "rouge": 2, "noir": 3, "blanc": 4}
+# Couleurs de l'AMS, numéro = emplacement (A1 rouge, A2 gris, A3 blanc, A4 noir)
+# = numéro de filament dans Bambu Studio.
+FILAMENTS = {"rouge": 1, "gris": 2, "blanc": 3, "noir": 4}
 TEINTES = {"gris": "#8E9196", "rouge": "#C8102E", "noir": "#1E1E1E",
            "blanc": "#F2F0EB"}
 
@@ -298,10 +336,16 @@ def couper(m, k, z_cut, peg=None):
     """Renvoie (bas, haut) mis à l'échelle ; haut posé à z=0."""
     m = m.scale(k)
     bas, haut = m.split_by_plane([0, 0, -1], -z_cut)
+    # retire la « peau » de mâchoire posée pile sur le plan de coupe
+    bas = bas.trim_by_plane([0, 0, -1], -(z_cut - 0.001))
     if peg == "tenon":
         bas = bas + tenon(z_cut - 0.4, PEG_R, PEG_H + 0.4, 3.0)
-    haut = haut - tenon(z_cut - 1, PEG_R + CLEAR, PEG_H + 2.0, 3.0 + CLEAR)
-    return bas, haut.translate([0, 0, -z_cut])
+    # mortaise avec plafond conique (pas de pont à plat dans le trou)
+    top = z_cut + PEG_H + 1.0
+    hole = tenon(z_cut - 1, PEG_R + CLEAR, PEG_H + 2.0, 3.0 + CLEAR) + \
+        cyl(top, top + PEG_R, PEG_R + CLEAR, 0.2)
+    haut = haut - hole
+    return nettoyer(bas), nettoyer(haut.translate([0, 0, -z_cut]))
 
 
 # ------------------------------------------------------------ export 3MF
@@ -328,13 +372,14 @@ def _mesh_xml(tm):
 
 
 def ecrire_3mf(path, objets, titre):
-    """objets : liste de (nom, [(nom_partie, couleur, trimesh)], (x, y))."""
+    """objets : liste de (nom, [(nom_partie, couleur, trimesh)], (x, y), réglages).
+    réglages : options d'impression propres à l'objet (clés Bambu Studio)."""
     import zipfile
     from xml.sax.saxutils import quoteattr
 
     files, rels, res, items, cfg_obj, plate, assemble = {}, [], [], [], [], [], []
     next_id = 1
-    for n, (nom, parties, (px, py)) in enumerate(objets, start=1):
+    for n, (nom, parties, (px, py), reglages) in enumerate(objets, start=1):
         sub_path = f"/3D/Objects/object_{n}.model"
         sub_objs, comps, cfg_parts = [], [], []
         for pnom, couleur, tm in parties:
@@ -371,7 +416,9 @@ def ecrire_3mf(path, objets, titre):
         cfg_obj.append(
             f'  <object id="{oid}">\n'
             f'    <metadata key="name" value={quoteattr(nom)}/>\n'
-            f'    <metadata key="extruder" value="1"/>\n' + "".join(cfg_parts) +
+            f'    <metadata key="extruder" value="1"/>\n' +
+            "".join(f'    <metadata key="{k_}" value="{v_}"/>\n'
+                    for k_, v_ in reglages.items()) + "".join(cfg_parts) +
             '  </object>\n')
         plate.append(
             '    <model_instance>\n'
@@ -434,6 +481,24 @@ def stats_couches(zones, couche=0.2, premiere=0.2):
     return int(np.maximum(n - 1, 0).sum()), len(zs)
 
 
+# Réglages d'impression enregistrés dans les .3mf (objet par objet).
+_QUALITE = {
+    "wall_loops": "3",                 # 3 parois : surface régulière
+    "sparse_infill_density": "15%",
+    "sparse_infill_pattern": "gyroid",
+    "seam_position": "back",           # couture au dos de la figurine
+    "outer_wall_speed": "100",         # paroi extérieure plus lente = plus lisse
+    "flush_into_infill": "1",          # purge en partie dans le remplissage
+}
+REGLAGES_CORPS = {**_QUALITE, "layer_height": "0.16", "enable_support": "0"}
+REGLAGES_TETE = {**_QUALITE, "layer_height": "0.12", "enable_support": "1",
+                 "support_type": "tree(auto)", "support_on_build_plate_only": "1",
+                 "brim_type": "outer_only", "brim_width": "5",
+                 "flush_into_support": "1"}
+REGLAGES_COMPLETE = {**_QUALITE, "layer_height": "0.16", "enable_support": "1",
+                     "support_type": "tree(auto)", "flush_into_support": "1"}
+
+
 # -------------------------------------------------------------------- main
 
 def main():
@@ -491,17 +556,17 @@ def main():
     # une pièce par fichier : sur des plateaux séparés il y a ~100
     # changements de filament de moins que les deux pièces ensemble
     ecrire_3mf(os.path.join(d_col, "souris_couleurs_1_corps.3mf"),
-               [("Souris - corps", p_corps, (128, 128))],
+               [("Souris - corps", p_corps, (128, 128), REGLAGES_CORPS)],
                "Souris casse-noisette - corps")
     ecrire_3mf(os.path.join(d_col, "souris_couleurs_2_tete.3mf"),
-               [("Souris - tete", p_tete, (128, 128))],
+               [("Souris - tete", p_tete, (128, 128), REGLAGES_TETE)],
                "Souris casse-noisette - tete")
     ecrire_3mf(os.path.join(d_col, "souris_couleurs_complete.3mf"),
-               [("Souris casse-noisette", p_complete, (128, 128))],
+               [("Souris casse-noisette", p_complete, (128, 128), REGLAGES_COMPLETE)],
                "Souris casse-noisette")
 
     for nom, zs in (("corps", corps), ("tete", tete), ("complete", complete)):
-        for h in (0.2, 0.16):
+        for h in (0.2, 0.16, 0.12):
             ch, nc = stats_couches(zs, h)
             print(f"{nom} couche {h} mm : {nc} couches, ~{ch} changements de filament")
     print(f"échelle={k:.4f}, coupe à z={z_cut:.1f} mm")

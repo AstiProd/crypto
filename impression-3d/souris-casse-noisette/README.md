@@ -1,101 +1,108 @@
 # Souris casse-noisette 🐭
 
-Une figurine de casse-noisette en forme de souris, dans le style lisse et monochrome
-du modèle de référence. Elle mesure **25 cm de haut**, la taille d'un casse-noisette
-décoratif classique.
-
-![4 vues](apercus/souris_4_vues.png)
-
-Détails : shako avec étoile en relief et pompon, visière, grandes oreilles rondes
-creusées, museau pointu avec truffe, incisives, veste à brandebourgs, ceinture
-à boucle, épaulettes, manchettes, bottes à revers et queue enroulée sur le socle.
-
-## Fichiers
-
-| Fichier | Contenu | Dimensions |
-|---|---|---|
-| `stl/souris_partie_1_corps.stl` | Socle, jambes, corps, bras, queue + tenon | Ø 100 × 167 mm |
-| `stl/souris_partie_2_tete.stl` | Tête, oreilles, shako + logement du tenon | 70 × 56 × 93 mm |
-| `stl/souris_casse_noisette_complete.stl` | Figurine en une seule pièce | Ø 100 × 250 mm |
-
-**Version 2 pièces recommandée** : elle passe sur toutes les imprimantes courantes
-(hauteur maxi 167 mm) et le museau s'imprime plus proprement. Le tenon est en
-forme de « D » : la tête ne peut s'emboîter que dans le bon sens (museau vers l'avant).
-Jeu de 0,25 mm, puis une goutte de colle cyanoacrylate.
-
-![2 pièces](apercus/souris_2_pieces.png)
-
-## Réglages d'impression conseillés (FDM, PLA)
-
-| Réglage | Valeur |
-|---|---|
-| Matière | PLA mat blanc (comme le modèle de référence) |
-| Buse / couche | 0,4 mm / 0,12 à 0,16 mm (plus fin = plus lisse sur la tête) |
-| Parois | 3 |
-| Remplissage | 10 à 15 % (gyroïde) |
-| Supports | **Arborescents (tree)**, angle 50° |
-| Adhérence | Bordure (*brim*) 5 mm pour la tête (petite base) |
-| Orientation | Les deux pièces **debout**, telles qu'exportées |
-| Filament | ≈ 145 g au total (corps ≈ 112 g, tête ≈ 32 g) |
-
-Les supports ne servent qu'à quelques endroits : sous le museau et la mâchoire,
-sous les mains et sous le bassin. La visière a un dessous à 45° pour s'imprimer
-sans support.
-
-**Autre taille** : mets simplement l'échelle à 40 % dans le trancheur pour une
-figurine d'environ 10 cm comme sur la photo (dans ce cas, une imprimante résine
-ou une buse de 0,2 mm donnera de meilleurs détails).
-
-## Version 4 couleurs (AMS : gris, rouge, noir, blanc)
+Une figurine de casse-noisette en forme de souris, haute de **25 cm** (taille d'un
+casse-noisette décoratif classique). Elle est optimisée pour la **Bambu Lab P2S + AMS**.
 
 ![couleurs](apercus/souris_couleurs_4_vues.png)
 
-| Couleur | Éléments |
+## Fichiers
+
+| Dossier / fichier | Contenu |
 |---|---|
-| **Gris** (filament 1) | tête, oreilles, revers des bottes, épaulettes |
-| **Rouge** (filament 2) | veste, bras, bandeaux du shako, pompon |
-| **Noir** (filament 3) | socle, bottes, pantalon, queue, ceinture, col, shako, visière, yeux, truffe |
-| **Blanc** (filament 4) | intérieur des oreilles, incisives, étoile, brandebourgs, boucle, manchettes, gants |
+| `couleurs/souris_couleurs_1_corps.3mf` | **Corps en 4 couleurs**, réglages compris |
+| `couleurs/souris_couleurs_2_tete.3mf` | **Tête en 4 couleurs**, réglages compris |
+| `couleurs/souris_couleurs_complete.3mf` | Figurine en une pièce (250 mm, demande plus de supports) |
+| `couleurs/stl_par_couleur/` | Secours : un STL par couleur |
+| `stl/` | Version unie (une seule couleur), complète ou en 2 pièces |
 
-Fichiers dans `couleurs/` :
+La **version en 2 pièces** donne le plus beau résultat : chaque pièce est orientée au
+mieux, et la tête a ses propres réglages fins. Le tenon en « D » ne rentre que
+dans le bon sens. Ajoute une goutte de colle cyanoacrylate.
 
-| Fichier | Usage |
-|---|---|
-| `souris_couleurs_1_corps.3mf` | Corps, couleurs déjà affectées (plateau 1) |
-| `souris_couleurs_2_tete.3mf` | Tête, couleurs déjà affectées (plateau 2) |
-| `souris_couleurs_complete.3mf` | Figurine en une pièce (≥ 250 mm de hauteur utile) |
-| `stl_par_couleur/*.stl` | Secours : un STL par couleur |
+## Couleurs ↔ emplacements de l'AMS
 
-**Dans Bambu Studio / OrcaSlicer** : ouvre le .3mf. Chaque partie s'appelle
-« Gris », « Rouge », « Noir » ou « Blanc » et elle est déjà réglée sur le filament
-1, 2, 3 ou 4. Clique sur « Synchroniser les filaments de l'AMS » : si tes bobines
-ne sont pas dans cet ordre, change simplement le filament de chaque partie dans
-la liste des objets, ou fais la correspondance au moment de l'envoi à l'imprimante.
+| AMS | Filament | Éléments |
+|---|---|---|
+| A1 | **Rouge** | veste, bras, bandeaux du shako, pompon |
+| A2 | **Gris** | tête, oreilles, épaulettes, revers des bottes |
+| A3 | **Blanc** | intérieur des oreilles, incisives, étoile, brandebourgs, boucle, manchettes, gants |
+| A4 | **Noir** | socle, bottes, culotte, queue, ceinture, col, shako, visière, yeux, truffe |
 
-**Secours avec les STL** : sélectionne les 4 fichiers `corps_*.stl` en même temps et
-glisse-les dans Bambu Studio. À la question « Charger comme un seul objet avec
-plusieurs parties ? », réponds **Oui**, puis donne à chaque partie le filament
-correspondant à son nom. Fais de même avec `tete_*.stl`.
+Dans Bambu Studio, clique sur **Synchroniser** (filaments de l'AMS) : les parties
+« Rouge, Gris, Blanc, Noir » sont déjà sur les filaments 1, 2, 3 et 4.
 
-Réglages conseillés pour la version couleurs :
+## Ce qui est optimisé dans le modèle
 
-- couche de **0,2 mm** (moins de couches, donc moins de changements de couleur) ;
-- tour de purge activée (par défaut) ;
-- clic droit sur l'objet → **Options de purge** → « Purger dans le remplissage des
-  objets » : une bonne partie de la purge part dans l'intérieur du socle noir ;
-- imprime le corps et la tête **sur deux plateaux séparés** (≈ 100 changements de
-  moins qu'ensemble) ;
-- mêmes supports arborescents et bordure que la version unie.
+- **Courbes lisses** : 1 facette tous les 0,45 mm, 2° maximum entre deux facettes.
+  L'imprimante ne peut plus reproduire les facettes.
+- **Presque aucun support** : les dessous sont dessinés à 45° maximum (culotte,
+  mains, manchettes, ceinture, boucle, épaulettes, cou, revers, bord du shako,
+  queue à moitié enfoncée dans le socle).
+  - Le **corps s'imprime sans aucun support**. Seul reste un petit pont invisible
+    entre les jambes.
+  - La **tête** n'a besoin d'un petit support que sous la truffe et le bout du
+    museau, à un endroit qui ne se voit pas de face.
+- **Tête stable** : la mâchoire de casse-noisette a un fond plat posé sur le
+  plateau. L'empreinte passe de 2,9 à 5,2 cm², et une bordure (*brim*) de 5 mm
+  est ajoutée.
+- **Couleurs regroupées** : tout le bas du corps est noir, ce qui limite les
+  changements de filament.
 
-À prévoir : ≈ 175 g de filament dans la figurine (noir ≈ 95 g, rouge ≈ 50 g,
-gris ≈ 22 g, blanc ≈ 9 g) et **≈ 750 changements de filament** au total (≈ 340 pour
-le corps, ≈ 410 pour la tête). Ça ajoute plusieurs heures d'impression et une
-quantité importante de purge : vérifie le résumé du trancheur avant de lancer.
+## Réglages déjà enregistrés dans les .3mf
+
+| Réglage | Corps | Tête |
+|---|---|---|
+| Hauteur de couche | 0,16 mm | **0,12 mm** (visage et chapeau plus fins) |
+| Parois | 3 | 3 |
+| Remplissage | 15 % gyroïde | 15 % gyroïde |
+| Couture | au dos | au dos |
+| Vitesse paroi extérieure | 100 mm/s | 100 mm/s |
+| Supports | aucun | arborescents, depuis le plateau uniquement |
+| Bordure | — | 5 mm |
+| Purge | dans le remplissage | dans le remplissage et les supports |
+
+Tu peux les modifier dans Bambu Studio : clique sur l'icône de réglages de l'objet
+dans la liste. Choisis comme base le profil **0.16mm Optimal** (ou 0.12 Fine) de
+la P2S, plateau texturé PEI.
+
+## Pour une finition parfaite
+
+1. **Filament sec** : 30 % d'humidité dans l'AMS, c'est correct pour du PLA. Si
+   tu vois des fils ou de petites bulles, sèche les bobines 6 à 8 h à 50-55 °C
+   (fonction séchage de l'AMS).
+2. **Ne baisse pas les volumes de purge** : avec du blanc à côté du rouge et du
+   noir, une purge trop faible donne des traînées roses ou grises sur le blanc.
+3. Laisse la **tour de purge** activée, et place-la à l'arrière du plateau.
+4. Option : dans « Qualité », active la **couture en biseau** (*scarf seam*) pour
+   rendre la couture presque invisible.
+5. Option : **hauteur de couche variable → Adaptatif** sur la tête, pour réduire
+   encore les marches sur le haut du crâne et le dessus du chapeau.
+
+## À prévoir
+
+- Environ **175 g de filament** dans la figurine (noir ≈ 95 g, rouge ≈ 50 g,
+  gris ≈ 22 g, blanc ≈ 9 g), plus la purge.
+- Environ **1 130 changements de couleur** avec ces réglages (corps ≈ 440 en
+  0,16 mm, tête ≈ 690 en 0,12 mm). Ça ajoute plusieurs heures d'impression et
+  une quantité importante de purge : vérifie le résumé de Bambu Studio avant de
+  lancer.
+- Pour aller plus vite avec moins de déchets : passe la tête en 0,16 mm
+  (≈ 520 changements au lieu de 690), au prix de marches un peu plus visibles
+  sur les arrondis.
+
+## Version unie
+
+![4 vues](apercus/souris_4_vues.png)
+![2 pièces](apercus/souris_2_pieces.png)
+
+Si tu imprimes en une seule couleur, utilise les STL du dossier `stl/` avec les
+mêmes réglages. **Autre taille** : à 40 % d'échelle, la figurine fait environ 10 cm.
 
 ## Régénérer / modifier le modèle
 
 Le modèle est entièrement paramétrique (Python + manifold3d). Les couleurs se
-changent dans le dictionnaire `PALETTE` du script :
+changent dans `PALETTE`, les emplacements de l'AMS dans `FILAMENTS`, et les
+réglages d'impression dans `REGLAGES_*` :
 
 ```bash
 pip install manifold3d trimesh numpy
