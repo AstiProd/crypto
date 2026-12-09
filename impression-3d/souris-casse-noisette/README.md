@@ -46,9 +46,56 @@ sans support.
 figurine d'environ 10 cm comme sur la photo (dans ce cas, une imprimante résine
 ou une buse de 0,2 mm donnera de meilleurs détails).
 
+## Version 4 couleurs (AMS : gris, rouge, noir, blanc)
+
+![couleurs](apercus/souris_couleurs_4_vues.png)
+
+| Couleur | Éléments |
+|---|---|
+| **Gris** (filament 1) | tête, oreilles, revers des bottes, épaulettes |
+| **Rouge** (filament 2) | veste, bras, bandeaux du shako, pompon |
+| **Noir** (filament 3) | socle, bottes, pantalon, queue, ceinture, col, shako, visière, yeux, truffe |
+| **Blanc** (filament 4) | intérieur des oreilles, incisives, étoile, brandebourgs, boucle, manchettes, gants |
+
+Fichiers dans `couleurs/` :
+
+| Fichier | Usage |
+|---|---|
+| `souris_couleurs_1_corps.3mf` | Corps, couleurs déjà affectées (plateau 1) |
+| `souris_couleurs_2_tete.3mf` | Tête, couleurs déjà affectées (plateau 2) |
+| `souris_couleurs_complete.3mf` | Figurine en une pièce (≥ 250 mm de hauteur utile) |
+| `stl_par_couleur/*.stl` | Secours : un STL par couleur |
+
+**Dans Bambu Studio / OrcaSlicer** : ouvre le .3mf. Chaque partie s'appelle
+« Gris », « Rouge », « Noir » ou « Blanc » et elle est déjà réglée sur le filament
+1, 2, 3 ou 4. Clique sur « Synchroniser les filaments de l'AMS » : si tes bobines
+ne sont pas dans cet ordre, change simplement le filament de chaque partie dans
+la liste des objets, ou fais la correspondance au moment de l'envoi à l'imprimante.
+
+**Secours avec les STL** : sélectionne les 4 fichiers `corps_*.stl` en même temps et
+glisse-les dans Bambu Studio. À la question « Charger comme un seul objet avec
+plusieurs parties ? », réponds **Oui**, puis donne à chaque partie le filament
+correspondant à son nom. Fais de même avec `tete_*.stl`.
+
+Réglages conseillés pour la version couleurs :
+
+- couche de **0,2 mm** (moins de couches, donc moins de changements de couleur) ;
+- tour de purge activée (par défaut) ;
+- clic droit sur l'objet → **Options de purge** → « Purger dans le remplissage des
+  objets » : une bonne partie de la purge part dans l'intérieur du socle noir ;
+- imprime le corps et la tête **sur deux plateaux séparés** (≈ 100 changements de
+  moins qu'ensemble) ;
+- mêmes supports arborescents et bordure que la version unie.
+
+À prévoir : ≈ 175 g de filament dans la figurine (noir ≈ 95 g, rouge ≈ 50 g,
+gris ≈ 22 g, blanc ≈ 9 g) et **≈ 750 changements de filament** au total (≈ 340 pour
+le corps, ≈ 410 pour la tête). Ça ajoute plusieurs heures d'impression et une
+quantité importante de purge : vérifie le résumé du trancheur avant de lancer.
+
 ## Régénérer / modifier le modèle
 
-Le modèle est entièrement paramétrique (Python + manifold3d) :
+Le modèle est entièrement paramétrique (Python + manifold3d). Les couleurs se
+changent dans le dictionnaire `PALETTE` du script :
 
 ```bash
 pip install manifold3d trimesh numpy
